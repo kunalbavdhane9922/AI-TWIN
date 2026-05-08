@@ -71,9 +71,12 @@ def log_event(
     except Exception as e:
         # Rollback on any error to maintain database consistency
         db.rollback()
-        # Log the error (TODO: Add proper logging)
+        # Log the error to standard output so developers can debug
+        import sys
+        print(f"Error storing event: {str(e)}", file=sys.stderr)
+        # Raise generic exception to prevent information leakage
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to store event: {str(e)}"
+            detail="Failed to store event due to an internal server error."
         )
 

@@ -1,0 +1,5 @@
+
+## 2024-05-19 - [CRITICAL] Prevent Hardcoded Database Credentials and Exception Leakage
+**Vulnerability:** A fallback connection string `postgresql://postgres:postgres@localhost:5432/ai_twin` was hardcoded in `database/config.py`, which is a critical security vulnerability that exposes credentials. Additionally, `api/events.py` and `api/recommendations.py` exposed raw exception messages `str(e)` in their 500 HTTP responses, leaking internal server state or stack traces to the client.
+**Learning:** Hardcoded credentials even as "default dev fallbacks" pose significant risks as they can end up in production codebases or VCS. Catch-all exception blocks should never pass raw system errors to HTTP responses, as this facilitates information disclosure.
+**Prevention:** Always mandate database configuration via environment variables with a hard failure (e.g., `raise ValueError`) if missing. Use internal logging (e.g., `logger.error("...", exc_info=True)`) to capture debugging data while returning a generic message to the client.

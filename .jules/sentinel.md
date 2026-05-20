@@ -1,0 +1,4 @@
+## 2024-05-24 - [CRITICAL] Hardcoded Database Credentials in Fallback Config
+**Vulnerability:** A fallback connection string containing plaintext default database credentials (`postgresql://postgres:postgres@localhost:5432/ai_twin`) was hardcoded in `database/config.py`.
+**Learning:** Default connections meant to simplify local developer setups can unintentionally become hardcoded secrets if pushed, potentially exposing standard environment details or encouraging insecure behaviors in deployed setups when env variables are accidentally missing.
+**Prevention:** Strictly enforce environment variables for secrets, even in development fallbacks. Do not hardcode credentials in code. Raise an exception (e.g. `ValueError`) immediately at application start if required connection configuration parameters are missing.

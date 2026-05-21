@@ -1,0 +1,4 @@
+## 2026-05-21 - [Hardcoded Credentials & Info Leakage]
+**Vulnerability:** Hardcoded database credentials in connection strings (e.g. `postgresql://postgres:postgres@localhost:5432/ai_twin`) and exception details leaked to clients on 500 errors.
+**Learning:** Default connections meant for "local dev" represent a persistent risk if inadvertently used or pushed to production. Catch-all `except Exception` blocks commonly expose tracebacks or internal states to malicious actors if not explicitly handled.
+**Prevention:** Enforce environment variable checks (`os.getenv("DATABASE_URL")`) with required validation, raising an error at configuration time if missing. Utilize standard logging (`logger.error(..., exc_info=True)`) to maintain internal visibility, while responding to clients with generic `HTTPException` messages to prevent stack trace or sensitive data leakage.

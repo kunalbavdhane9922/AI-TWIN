@@ -1,0 +1,4 @@
+## 2024-03-22 - Fix Hardcoded Database Credentials
+**Vulnerability:** The database configuration file (`database/config.py`) contained a hardcoded fallback connection string with plaintext credentials (`postgresql://postgres:postgres@localhost:5432/ai_twin`). If the environment variable wasn't set, the application would default to this string.
+**Learning:** Even fallback or "local dev" default connection strings pose a serious security risk as they could inadvertently be deployed to production, or expose valid credentials if a developer commits their own working credentials as the "default". Configuration files should never contain secrets.
+**Prevention:** Always mandate that secrets like database URLs are provided via environment variables. Raise an immediate error (e.g., `ValueError`) during initialization if required secrets are absent, enforcing a fail-secure approach.

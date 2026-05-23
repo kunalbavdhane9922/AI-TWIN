@@ -1,0 +1,4 @@
+## 2024-05-23 - Hardcoded Database Credentials and Error Leakage
+**Vulnerability:** A fallback `DATABASE_URL` hardcoded a postgres credential string, risking unauthenticated/unintentional exposure if the environment variable was missing. Also, `HTTPException` exposed detailed application internals `str(e)` on generic server errors.
+**Learning:** Hardcoded fallbacks undermine environment configuration security. Default unhandled exceptions might leak internal paths, database info, or sensitive variables directly to API responses if not explicitly caught and sanitized.
+**Prevention:** Remove fallback defaults for critical credentials and use `os.getenv` without a second argument; raise clear setup-time `ValueError`s instead. Implement global or router-level logging for generic exceptions using `logger.error` with `exc_info=True`, and return generic messages to clients.

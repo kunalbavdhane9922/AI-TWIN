@@ -31,7 +31,7 @@ This system explicitly does NOT:
 
 1. **Data Collection**: User work behavior data (activity timestamps, session duration, work intensity metrics) is collected and sent to the API endpoints.
 
-2. **Data Storage**: Raw behavioral data is stored in PostgreSQL via SQLAlchemy ORM. The database layer handles connection management and data persistence.
+2. **Data Storage**: Raw behavioral data is stored in PostgreSQL via SQLAlchemy ORM. The database layer handles connection management and data persistence. **Note: A `DATABASE_URL` environment variable is required to start the application (e.g. `export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ai_twin"`).**
 
 3. **Feature Engineering**: The ML service retrieves historical data and transforms raw observations into meaningful features (e.g., average daily work hours, work pattern consistency, intensity variance, rest period distribution).
 

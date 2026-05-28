@@ -1,0 +1,4 @@
+## 2024-05-28 - Fix Hardcoded Database Credentials and Information Leakage
+**Vulnerability:** Hardcoded fallback database connection string in `database/config.py` (containing username and password) and internal error stack traces being leaked directly to clients via `HTTPException` in API endpoints.
+**Learning:** Default fallbacks for convenience in local development often make it into production code, leading to exposed secrets. Uncaught or broadly caught exceptions that return `str(e)` to the client leak sensitive internal architecture details, making the application easier to map and attack.
+**Prevention:** Always enforce external configuration (e.g. environment variables) for sensitive values and fail fast if missing, rather than using fallback defaults. In API error handlers, log the detailed exception internally for debugging and return a generic error message to the client.

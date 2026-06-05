@@ -4,8 +4,11 @@ Recommendations API endpoints.
 This module exposes the recommendation engine via FastAPI endpoints,
 providing actionable, feature-driven productivity and burnout prevention advice.
 """
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 from schemas.recommendation import (
     RecommendationsRequest,
@@ -91,9 +94,9 @@ def get_recommendations(
         # Re-raise HTTP exceptions as-is
         raise
     except Exception as e:
-        # Log error in production (TODO: Add proper logging)
+        logger.error("Failed to generate recommendations", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate recommendations: {str(e)}"
+            detail="An internal server error occurred"
         )
 

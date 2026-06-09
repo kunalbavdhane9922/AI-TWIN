@@ -8,6 +8,7 @@ SECURITY NOTE: Authentication is not implemented yet. This is intentional for
 initial development and testing. In production, this endpoint MUST be protected
 with authentication to prevent unauthorized event injection and ensure data integrity.
 """
+import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from datetime import datetime
@@ -15,6 +16,8 @@ from datetime import datetime
 from schemas.event import EventCreate, EventResponse
 from models.event import Event
 from database.dependencies import get_db
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -71,9 +74,10 @@ def log_event(
     except Exception as e:
         # Rollback on any error to maintain database consistency
         db.rollback()
-        # Log the error (TODO: Add proper logging)
+        # Log the error internally securely
+        logger.error("Failed to store event", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to store event: {str(e)}"
+            detail="An internal server error occurred while storing the event."
         )
 

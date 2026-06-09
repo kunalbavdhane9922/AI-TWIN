@@ -10,12 +10,10 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 import os
 
-# Database URL - TODO: Move to environment variables in production
-# Using PostgreSQL as specified. Default connection string for local dev.
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://postgres:postgres@localhost:5432/ai_twin"
-)
+# Database URL strictly required from environment variables
+DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL environment variable is strictly required")
 
 # Create engine with pool settings for production readiness
 # TODO: Tune pool_size and max_overflow based on load testing
@@ -30,4 +28,3 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # Base class for declarative models
 Base = declarative_base()
-

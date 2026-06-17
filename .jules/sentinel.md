@@ -1,0 +1,4 @@
+## 2024-06-17 - [Hardcoded Database Credentials]
+**Vulnerability:** A hardcoded PostgreSQL database connection string containing a default username and password was found in `database/config.py` as a fallback when the `DATABASE_URL` environment variable was not set.
+**Learning:** Using default credentials as fallbacks inside source code poses a critical risk of accidental exposure in public repositories and creates insecure defaults in deployed environments if configuration is missed.
+**Prevention:** Strictly enforce that all sensitive credentials and connection strings must be provided via environment variables. Raise an immediate error (e.g., `ValueError`) during application initialization if required environment variables are absent, enforcing a fail-secure approach over a fail-open one with insecure defaults.

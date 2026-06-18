@@ -1,0 +1,9 @@
+## 2024-03-24 - [CRITICAL] Hardcoded Database Credentials in Config
+**Vulnerability:** The database configuration file (`database/config.py`) included a hardcoded default connection string (`postgresql://postgres:postgres@localhost:5432/ai_twin`) with default passwords. If deployed as-is or accidentally leaked, this could provide attackers with the database structure and potential default access.
+**Learning:** Hardcoding default credentials, even for "local development" convenience, creates a significant risk if the code is deployed without properly overriding the environment variable. It violates the fail-secure principle.
+**Prevention:** Always enforce the use of environment variables for sensitive configuration. A fail-secure approach should be implemented by raising an error (e.g., `ValueError`) during initialization if the required environment variable is not set.
+
+## 2024-03-24 - [HIGH] Exception Leakage in API Endpoints
+**Vulnerability:** In multiple API endpoints (`api/events.py` and `api/recommendations.py`), a generic `except Exception as e:` block caught all errors and directly exposed the raw exception message (`str(e)`) to the client via a 500 Internal Server Error `HTTPException`.
+**Learning:** Exposing raw exception strings or stack traces to API clients can reveal sensitive internal system details, architecture, database schemas, or even parts of the data that caused the error.
+**Prevention:** Catch exceptions securely. Log detailed errors internally with full stack traces using a logger (`logger.error(..., exc_info=True)`) for debugging, and return only generic, sanitized error messages (e.g., "An internal server error occurred") to the API client.

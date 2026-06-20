@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from datetime import datetime
 
+import logging
+
 from schemas.event import EventCreate, EventResponse
 from models.event import Event
 from database.dependencies import get_db
@@ -71,9 +73,9 @@ def log_event(
     except Exception as e:
         # Rollback on any error to maintain database consistency
         db.rollback()
-        # Log the error (TODO: Add proper logging)
+        logging.error("Failed to store event", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to store event: {str(e)}"
+            detail="An internal error occurred while processing the request."
         )
 

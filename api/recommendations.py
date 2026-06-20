@@ -7,6 +7,8 @@ providing actionable, feature-driven productivity and burnout prevention advice.
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+import logging
+
 from schemas.recommendation import (
     RecommendationsRequest,
     RecommendationsResponse,
@@ -91,9 +93,9 @@ def get_recommendations(
         # Re-raise HTTP exceptions as-is
         raise
     except Exception as e:
-        # Log error in production (TODO: Add proper logging)
+        logging.error("Failed to generate recommendations", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate recommendations: {str(e)}"
+            detail="An internal error occurred while generating recommendations."
         )
 

@@ -1,0 +1,4 @@
+## 2026-06-21 - Hardcoded Database Credentials and Error Leakage
+**Vulnerability:** A fallback connection string `postgresql://postgres:postgres@localhost:5432/ai_twin` was hardcoded in `database/config.py`. Additionally, internal exception details (`str(e)`) were being leaked to the client via `HTTPException` detail fields in `api/events.py` and `api/recommendations.py`.
+**Learning:** Hardcoded credentials even as "development fallbacks" are a critical risk if accidentally deployed, and exposing internal exception details in HTTP responses allows attackers to map internal database and architectural structures.
+**Prevention:** Strictly read database connection strings from environment variables (`os.getenv("DATABASE_URL")`) and raise an error (`ValueError`) upon initialization if not set (fail-secure). For API errors, utilize standard logging with `exc_info=True` to record full traces internally while returning generic error messages to clients.

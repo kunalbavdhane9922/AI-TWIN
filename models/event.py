@@ -44,7 +44,7 @@ class Event(Base):
     
     # Optional metadata stored as JSON for flexibility
     # This allows schema evolution without migrations as we learn what metadata is useful
-    metadata = Column(JSON, nullable=True, comment="Flexible metadata: task_type, device, session_id, etc.")
+    event_metadata = Column("metadata", JSON, nullable=True, comment="Flexible metadata: task_type, device, session_id, etc.")
     
     # Audit fields
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, comment="When this record was created in the database")

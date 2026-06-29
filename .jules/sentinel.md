@@ -1,0 +1,5 @@
+
+## 2025-02-28 - [CRITICAL/MEDIUM] Fix Hardcoded Secrets and Info Leakage
+**Vulnerability:** The database configuration (`database/config.py`) had a hardcoded default PostgreSQL connection string as a fallback when `DATABASE_URL` was absent. In addition, the API endpoints (`api/events.py` and `api/recommendations.py`) had 500 error handlers that caught generic exceptions and leaked the raw error strings (`str(e)`) back to the client.
+**Learning:** Default fallbacks for secrets are a common anti-pattern that can inadvertently expose default credentials or connection logic. API error handlers that directly pass underlying exception messages create information leakage risks that can aid attackers by revealing database structures or system internals.
+**Prevention:** Ensure secrets are strictly required via environment variables, using fail-secure mechanisms (like raising a ValueError) if missing. Standardize API error handling to log exceptions internally with full stack traces (`logging.error(..., exc_info=True)`) while returning generic error messages to clients.

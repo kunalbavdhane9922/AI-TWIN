@@ -1,0 +1,4 @@
+## 2024-06-05 - Insecure Deserialization in ML Model Loading
+**Vulnerability:** The `ModelPredictor` in `ml/predict.py` uses `pickle.load()` directly to load `.pkl` models. `pickle` is inherently insecure and can execute arbitrary code during deserialization if the pickle file is maliciously crafted.
+**Learning:** While the models might currently be generated locally, this poses a severe risk if model storage is ever moved to a shared environment (e.g., S3, network share) or if an attacker gains write access to the `models` directory.
+**Prevention:** Avoid `pickle` for loading serialized data from untrusted sources. Consider using safer formats like `safetensors`, ONNX, or `joblib` (though `joblib` also has risks), or implement strict file integrity checks (e.g., hash verification) before deserialization if `pickle` must be used.

@@ -1,0 +1,4 @@
+## 2024-07-05 - Fix Hardcoded Database Credentials and Exception Leakage
+**Vulnerability:** Hardcoded fallback database connection string in `database/config.py` and exposure of sensitive internal error stack traces to clients through `str(e)` in `api/events.py` and `api/recommendations.py`.
+**Learning:** Default configuration setups often inject fallback strings which can inadvertently be pushed to production. Error handlers returning `str(e)` expose internal application states, paths, and potentially schema info which can aid an attacker in mapping the system.
+**Prevention:** Strictly require database configuration via environment variables by raising early exceptions (`ValueError`) on their absence. Always sanitize client-facing exceptions returning generic HTTP messages while securely logging raw errors (`logging.error(..., exc_info=True)`) internally.
